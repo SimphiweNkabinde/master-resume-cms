@@ -1,6 +1,9 @@
 (async () => {
   const REPO = "SimphiweNkabinde/master-resume-cms";
   const API = `https://api.github.com/repos/${REPO}/contents`;
+  const API_KEY = JSON.parse(
+    localStorage.getItem("sveltia-cms.user") ?? "{}",
+  ).token;
   const CACHE_MINUTES = 10; // avoids GitHub's unauthenticated rate limit (60 requests/hour)
   const app = document.getElementById("app");
 
@@ -42,12 +45,16 @@
       : "";
 
   const fetchJSON = async (url) => {
-    const res = await fetch(url);
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${API_KEY}` },
+    });
     if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${url}`);
     return res.json();
   };
   const fetchText = async (url) => {
-    const res = await fetch(url);
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${API_KEY}` },
+    });
     if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${url}`);
     return res.text();
   };
@@ -137,7 +144,7 @@
         (e) => `
       <article class="mb-4">
         ${row(e.role, range(e.startdate, e.enddate))}
-        ${meta([e.organization, e.location, e.location_type, e.employment_type].filter(Boolean).map(esc).join(" · "))}
+        ${meta([e.organization, e.location].filter(Boolean).map(esc).join(" · "))}
         ${e.body ? `<p class="mt-1">${esc(e.body)}</p>` : ""}
       </article>`,
       )
@@ -149,7 +156,6 @@
       <article class="mb-4">
         ${row(e.qualification, range(e.startdate, e.enddate))}
         ${meta(esc(e.institution))}
-        ${e.media ? meta(link(e.media, "Attachment")) : ""}
       </article>`;
       })
       .join("");
@@ -162,8 +168,7 @@
         ${meta(
           esc(c.issuing_organization) +
             (c.credential_id ? " · ID: " + esc(c.credential_id) : "") +
-            (c.credential_url ? " · " + link(c.credential_url, "Verify") : "") +
-            (c.media ? " · " + link(`/public${c.media}`, "Attachment") : ""),
+            (c.credential_url ? " · " + link(c.credential_url, "Verify") : ""),
         )}
       </article>`,
       )
@@ -174,7 +179,7 @@
         (p) => `
       <article class="mb-4">
         ${row(p.title)}
-        ${meta(p.url ? " · " + link(p.url, "Verify") : "")}
+        ${meta(p.url ? link(p.url, p.url) : "")}
         ${p.summary ? `<p class="mt-1">${esc(p.summary)}</p>` : ""}
         ${p.details ? `<p class="mt-1">${esc(p.details)}</p>` : ""}
       </article>`,
