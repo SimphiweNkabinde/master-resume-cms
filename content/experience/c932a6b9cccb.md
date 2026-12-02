@@ -1,5 +1,5 @@
 ---
-job_title: Junior Technical Instructional Designer
+role: Junior Technical Instructional Designer
 organization: Shaper
 location: Johannesburg, South Africa
 location_type: remote
