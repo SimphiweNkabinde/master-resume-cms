@@ -4,8 +4,8 @@ backend:
   name: github
   repo: SimphiweNkabinde/master-resume-cms
 
-media_folder: /public/media
-public_folder: /media
+media_folder: /media
+public_folder: /SimphiweNkabinde/master-resume-cms/media
 
 singletons:
   - name: profile
@@ -20,18 +20,20 @@ singletons:
       - { label: GitHub, name:  github_url, widget: string , type: url  }
 
 collections:
-  - name: skills
-    label: Skills
-    icon: handyman
-    folder: /content/skills
-    summary: '{{name}} | {{domain}} ({{proficiency}})'
-    thumbnail: icon
+  - name: experience
+    label: Experience
+    icon: work
+    folder: /content/experience
+    summary: "{{role}} | {{startdate | date('MMM YYYY')}} - {{enddate | date('MMM YYYY')}}"
+    thumbnail: '/media/thumbnails/{{slug}}.webp'
     fields:
-      - {label: Name, name: name, widget: string}
-      - {label: Domain, name: domain, widget: select, options: ['programming language', 'frontend', 'backend', 'databases', 'AI', 'UI/UX design', 'collaboration', 'development tools', 'CMS', 'testing', 'messaging', 'monitoring', 'devops']}
-      - {label: Proficiency, name: proficiency, widget: select, options: ['strong', 'working', 'familiar']}
-      - {label: Icon, name: icon, widget: image, required: false}
-    sortable_fields: [name, domain, proficiency]
+      - {label: Role, name: role}
+      - {label: Organization, name: organization}
+      - {label: Location, name: location}
+      - {label: Start date, name: startdate, widget: datetime, type: date }
+      - {label: End date, name: enddate, widget: datetime, type: date, required: false }
+      - {label: Details, name: details, widget: richtext}
+    sortable_fields: [organization, startdate, role]
   - name: education
     label: Education
     icon: school
@@ -44,31 +46,9 @@ collections:
       - { label: Qualification, name: qualification, widget: string }
       - { label: Start date, name: startdate, widget: datetime, type: date }
       - { label: End date, name: enddate, widget: datetime, type: date }
-      - label: Skills
-        name: skills
-        widget: relation
-        collection: skills
-        required: false
-        multiple: true
       - { label: Media, name: media, widget: file, required: false}
-  - name: experience
-    label: Work Experience
-    icon: work
-    folder: /content/experience
-    summary: "{{job_title}} | {{startdate | date('MMM YYYY')}} - {{enddate | date('MMM YYYY')}}"
-    thumbnail: '/media/thumbnails/{{slug}}.webp'
-    fields:
-      - {label: Job Title, name: job_title}
-      - {label: Organization, name: organization}
-      - {label: Location, name: location}
-      - {label: location Type, name: location_type, widget: select, options: ['on-site', 'hybrid', 'remote']}
-      - {label: Employment Type, name: employment_type, widget: select, options: ['full-time', 'part-time', 'contract', 'Internship']}
-      - { label: Start date, name: startdate, widget: datetime, type: date }
-      - { label: End date, name: enddate, widget: datetime, type: date, required: false }
-    sortable_fields: [organization, startdate, job_title]
   - name: certifications
-    label: Certifications & Professional Development
-    description: Licenses, professional certificates, and courses completed
+    label: Certifications
     icon: workspace_premium
     folder: /content/certifications
     summary: '{{name}}'
@@ -80,5 +60,15 @@ collections:
       - {label: Credential ID, name: credential_id, required: false}
       - { label: Credential URL, name:  credential_url, widget: string , type: url, required: false  }
       - { label: Media, name: media, widget: file, required: false}
-      
+  - name: projects
+    label: Projects
+    icon: rocket_launch
+    folder: /content/projects
+    fields:
+      - {name: title}
+      - {name: summary, widget: text}
+      - {name: details, label: Details, widget: richtext}
+      - {name: url, widget: string, type: url}
+
+
   

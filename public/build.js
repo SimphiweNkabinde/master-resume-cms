@@ -72,15 +72,15 @@
       if (Date.now() - time < CACHE_MINUTES * 60 * 1000) return data;
     }
     const profileMeta = await fetchJSON(`${API}/content/profile.yaml`);
-    const [profile, skills, education, experience, certifications] =
+    const [profile, education, experience, certifications, projects] =
       await Promise.all([
         fetchText(profileMeta.download_url).then(parse),
-        loadCollection("skills"),
         loadCollection("education"),
         loadCollection("experience"),
         loadCollection("certifications"),
+        loadCollection("projects"),
       ]);
-    const data = { profile, skills, education, experience, certifications };
+    const data = { profile, education, experience, certifications, projects };
     try {
       sessionStorage.setItem(
         "resume-data",
@@ -99,18 +99,17 @@
          </section>`
       : "";
 
-  const chipStyles = {
-    strong: "border-blue-200 bg-blue-50",
-    working: "border-zinc-200",
-    familiar: "border-zinc-200 text-zinc-500",
-  };
-
-  function render({ profile, skills, education, experience, certifications }) {
+  function render({
+    profile,
+    education,
+    experience,
+    certifications,
+    projects,
+  }) {
     education = [...education].sort(byDateDesc("startdate"));
     experience = [...experience].sort(byDateDesc("startdate"));
     certifications = [...certifications].sort(byDateDesc("issue_date"));
-    const skillsBySlug = Object.fromEntries(skills.map((s) => [s.slug, s]));
-    const proficiencyOrder = ["strong", "working", "familiar"];
+    projects = [...projects];
 
     document.title = `${profile.firstname} ${profile.lastname} — Master Resume`;
 
@@ -137,7 +136,7 @@
       .map(
         (e) => `
       <article class="mb-4">
-        ${row(e.job_title, range(e.startdate, e.enddate))}
+        ${row(e.role, range(e.startdate, e.enddate))}
         ${meta([e.organization, e.location, e.location_type, e.employment_type].filter(Boolean).map(esc).join(" · "))}
         ${e.body ? `<p class="mt-1">${esc(e.body)}</p>` : ""}
       </article>`,
@@ -146,40 +145,12 @@
 
     const educationHtml = education
       .map((e) => {
-        const related = (e.skills || [])
-          .map((s) => skillsBySlug[s]?.name)
-          .filter(Boolean);
         return `
       <article class="mb-4">
         ${row(e.qualification, range(e.startdate, e.enddate))}
         ${meta(esc(e.institution))}
-        ${related.length ? meta(`<strong>Skills</strong>: ${related.map(esc).join(", ")}`) : ""}
         ${e.media ? meta(link(e.media, "Attachment")) : ""}
       </article>`;
-      })
-      .join("");
-
-    const domains = [...new Set(skills.map((s) => s.domain))].sort();
-    const skillsHtml = domains
-      .map((domain) => {
-        const items = skills
-          .filter((s) => s.domain === domain)
-          .sort(
-            (a, b) =>
-              proficiencyOrder.indexOf(a.proficiency) -
-                proficiencyOrder.indexOf(b.proficiency) ||
-              a.name.localeCompare(b.name),
-          )
-          .map(
-            (s) =>
-              `<span title="${esc(s.proficiency)}" class="mr-1.5 mt-1 inline-block rounded-full border px-2.5 py-0.5 text-sm ${chipStyles[s.proficiency] || chipStyles.working}">${esc(s.name)}</span>`,
-          )
-          .join("");
-        return `
-      <div class="mb-3">
-        <h3 class="text-sm font-semibold capitalize">${esc(domain)}</h3>
-        <div>${items}</div>
-      </div>`;
       })
       .join("");
 
@@ -198,16 +169,24 @@
       )
       .join("");
 
+    const projectsHtml = projects
+      .map(
+        (p) => `
+      <article class="mb-4">
+        ${row(p.title)}
+        ${meta(p.url ? " · " + link(p.url, "Verify") : "")}
+        ${p.summary ? `<p class="mt-1">${esc(p.summary)}</p>` : ""}
+        ${p.details ? `<p class="mt-1">${esc(p.details)}</p>` : ""}
+      </article>`,
+      )
+      .join("");
+
     app.innerHTML = [
       header,
       section("Work Experience", experienceHtml),
       section("Education", educationHtml),
-      section(
-        "Skills",
-        skillsHtml +
-          '<p class="text-xs text-zinc-500">Highlighted = strong · outlined = working · grey = familiar</p>',
-      ),
-      section("Certifications &amp; Professional Development", certsHtml),
+      section("Certifications", certsHtml),
+      section("Projects", projectsHtml),
     ].join("");
   }
 
